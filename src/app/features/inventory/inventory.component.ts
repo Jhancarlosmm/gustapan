@@ -2,7 +2,9 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { InventoryDemoDataService } from './data/inventory-demo-data.service';
+import { Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
+import { apiErrorMessage } from '../../core/http/api-error-message';
+import { InventoryDataService } from './data/inventory-data.service';
 import {
   InventoryData,
   MovementDirectionFilter,
@@ -22,12 +24,30 @@ const PAGE_SIZE = 8;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InventoryComponent {
-  private readonly inventoryService = inject(InventoryDemoDataService);
+  private readonly inventoryService = inject(InventoryDataService);
   private readonly formBuilder = inject(FormBuilder);
+  private readonly refreshInventoryRequest = new Subject<void>();
 
-  readonly inventory = toSignal(this.inventoryService.getInventory(), {
-    initialValue: EMPTY_INVENTORY,
-  });
+  readonly isLoading = signal(true);
+  readonly loadError = signal('');
+  readonly inventory = toSignal(
+    this.refreshInventoryRequest.pipe(
+      startWith(void 0),
+      switchMap(() => {
+        this.isLoading.set(true);
+        this.loadError.set('');
+        return this.inventoryService.getInventory().pipe(
+          tap(() => this.isLoading.set(false)),
+          catchError((error: unknown) => {
+            this.isLoading.set(false);
+            this.loadError.set(apiErrorMessage(error, 'No se pudo cargar el inventario.'));
+            return of(EMPTY_INVENTORY);
+          }),
+        );
+      }),
+    ),
+    { initialValue: EMPTY_INVENTORY },
+  );
   readonly isMovementFormOpen = signal(false);
   readonly movementDirection = signal<'entrada' | 'salida'>('entrada');
   readonly directionFilter = signal<MovementDirectionFilter>('all');
@@ -97,26 +117,21 @@ export class InventoryComponent {
       return;
     }
 
-    const result = this.inventoryService.registerMovement({
+    this.inventoryService.registerMovement({
       ...this.movementForm.getRawValue(),
       direction: this.movementDirection(),
+    }).subscribe({
+      next: (movement) => {
+        this.isMovementFormOpen.set(false);
+        this.currentPage.set(1);
+        this.notice.set(
+          `${movement.direction === 'entrada' ? 'Entrada' : 'Salida'} registrada correctamente.`,
+        );
+        this.refreshInventoryRequest.next();
+      },
+      error: (error: unknown) =>
+        this.formError.set(apiErrorMessage(error, 'No se pudo registrar el movimiento.')),
     });
-    if (!result.success) {
-      this.formError.set(
-        result.reason === 'insufficient-stock'
-          ? 'La salida supera las existencias disponibles.'
-          : result.reason === 'invalid-quantity'
-            ? 'La cantidad debe ser mayor que cero.'
-            : 'No se encontró el producto seleccionado; actualiza la página e inténtalo otra vez.',
-      );
-      return;
-    }
-
-    this.isMovementFormOpen.set(false);
-    this.currentPage.set(1);
-    this.notice.set(
-      `${result.movement.direction === 'entrada' ? 'Entrada' : 'Salida'} registrada en la demostración.`,
-    );
   }
 
   updateSearch(searchTerm: string): void {

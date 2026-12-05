@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   {
@@ -13,6 +14,7 @@ export const routes: Routes = [
       import('./layouts/app-layout/app-layout.component').then(
         (module) => module.AppLayoutComponent,
       ),
+    canActivateChild: [authGuard],
     children: [
       {
         path: 'dashboard',

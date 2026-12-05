@@ -3,11 +3,18 @@
     <div>
       <p class="eyebrow">CONTROL DE EXISTENCIAS</p>
       <h1 id="inventory-title">Movimientos de inventario</h1>
-      <p class="heading-copy">Registra entradas y salidas; cada movimiento actualiza el stock demostrativo.</p>
+      <p class="heading-copy">Registra entradas y salidas; cada movimiento actualiza el stock.</p>
     </div>
-    <span class="demo-label"><i class="bi bi-info-circle" aria-hidden="true"></i> Datos de demostración</span>
   </div>
 
+  @if (loadError()) {
+    <div class="alert alert-danger" role="alert">
+      {{ loadError() }} Comprueba que la API y MySQL estén en ejecución.
+    </div>
+  }
+  @if (isLoading()) {
+    <div class="alert alert-info" role="status">Cargando inventario…</div>
+  }
   @if (notice()) {
     <div class="alert alert-success mb-0" role="status">{{ notice() }}</div>
   }
@@ -28,7 +35,7 @@
           <h2 id="movement-form-title">
             {{ movementDirection() === 'entrada' ? 'Registrar entrada' : 'Registrar salida' }}
           </h2>
-          <p>La operación solo modifica los datos en memoria de esta demostración.</p>
+          <p>El movimiento se guardará en la base de datos.</p>
         </div>
       </div>
       <form class="p-3" [formGroup]="movementForm" (ngSubmit)="submitMovement()">
@@ -112,7 +119,7 @@
     <div class="panel-heading">
       <div>
         <h2 id="movement-history-title">Historial de movimientos</h2>
-        <p>Los registros son demostrativos y se reinician al recargar la aplicación.</p>
+        <p>Registros de movimientos almacenados en MySQL.</p>
       </div>
       <span class="result-count" aria-live="polite">{{ filteredMovements().length }} registros</span>
     </div>

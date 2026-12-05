@@ -42,6 +42,7 @@
                 id="email"
                 type="email"
                 formControlName="email"
+                maxlength="254"
                 autocomplete="username"
                 placeholder="nombre@empresa.com"
                 [attr.aria-invalid]="loginForm.controls.email.invalid && loginForm.controls.email.touched"
@@ -53,7 +54,7 @@
                 @if (loginForm.controls.email.hasError('required')) {
                   Ingresa tu correo electrónico.
                 } @else {
-                  Ingresa un correo electrónico válido.
+                  Ingresa un correo electrónico válido (máximo 254 caracteres).
                 }
               </p>
             }
@@ -70,6 +71,7 @@
                 id="password"
                 type="password"
                 formControlName="password"
+                maxlength="128"
                 autocomplete="current-password"
                 placeholder="Ingresa tu contraseña"
                 [attr.aria-invalid]="loginForm.controls.password.invalid && loginForm.controls.password.touched"
@@ -81,22 +83,22 @@
             }
           </div>
 
-          @if (demoNotice()) {
-            <div class="demo-notice" role="status">
-              <i class="bi bi-info-circle" aria-hidden="true"></i>
-              {{ demoNotice() }}
+          @if (authError() || sessionError()) {
+            <div class="auth-error" role="alert">
+              <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+              {{ authError() || sessionError() }}
             </div>
           }
 
-          <button class="btn login-button w-100" type="submit">
-            Continuar
+          <button class="btn login-button w-100" type="submit" [disabled]="isSubmitting()">
+            {{ isSubmitting() ? 'Validando...' : 'Continuar' }}
             <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i>
           </button>
         </form>
 
-        <p class="demo-caption">
+        <p class="auth-caption">
           <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
-          Pantalla demostrativa; el acceso real estará disponible al integrar la API.
+          El acceso se valida de forma segura con la API.
         </p>
       </div>
     </div>

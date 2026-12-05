@@ -3,10 +3,9 @@
     <div>
       <p class="eyebrow">CATÁLOGO DE INVENTARIO</p>
       <h1 id="catalog-title">Productos y categorías</h1>
-      <p class="heading-copy">Administra el catálogo demostrativo y consulta sus niveles de stock.</p>
+      <p class="heading-copy">Administra el catálogo y consulta sus niveles de stock.</p>
     </div>
     <div class="d-flex flex-wrap align-items-center gap-2">
-      <span class="demo-label"><i class="bi bi-info-circle" aria-hidden="true"></i> Datos de demostración</span>
       <button class="btn btn-primary" type="button" (click)="openNewProduct()">
         <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Nuevo producto
       </button>
@@ -19,6 +18,14 @@
   @if (editorError()) {
     <div class="alert alert-danger mb-0" role="alert">{{ editorError() }}</div>
   }
+  @if (loadError()) {
+    <div class="alert alert-danger mb-0" role="alert">
+      {{ loadError() }} Comprueba que la API y MySQL estén en ejecución.
+    </div>
+  }
+  @if (isLoading()) {
+    <div class="alert alert-info mb-0" role="status">Cargando catálogo…</div>
+  }
 
   @if (productFormOpen()) {
     <section class="category-section" aria-labelledby="product-editor-title">
@@ -27,7 +34,7 @@
           <h2 id="product-editor-title">
             {{ editingProductId() ? 'Editar producto' : 'Nuevo producto' }}
           </h2>
-          <p>Los cambios solo se conservan mientras esta demostración está abierta.</p>
+          <p>Los cambios se guardarán en la base de datos.</p>
         </div>
       </div>
       <form [formGroup]="productForm" (ngSubmit)="saveProduct()">
@@ -170,7 +177,7 @@
     <div class="product-section-heading">
       <div>
         <h2 id="products-title">Productos</h2>
-        <p>El catálogo y sus existencias son ficticios.</p>
+        <p>Productos almacenados en MySQL.</p>
       </div>
       <span class="result-count" aria-live="polite">{{ filteredProducts().length }} productos</span>
     </div>

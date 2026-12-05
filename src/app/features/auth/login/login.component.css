@@ -165,15 +165,15 @@
   font-size: 0.8rem;
 }
 
-.demo-notice {
+.auth-error {
   display: flex;
   gap: 0.6rem;
   margin: 1.25rem 0;
   padding: 0.85rem 1rem;
-  border: 1px solid #ead8b8;
+  border: 1px solid #f1c7c5;
   border-radius: 10px;
-  color: #684d22;
-  background: #fff8e9;
+  color: #912018;
+  background: #fff4f3;
   font-size: 0.82rem;
   line-height: 1.5;
 }
@@ -200,7 +200,7 @@
   outline-offset: 3px;
 }
 
-.demo-caption {
+.auth-caption {
   margin: 1.5rem 0 0;
   color: #8a847a;
   font-size: 0.76rem;

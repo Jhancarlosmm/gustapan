@@ -59,8 +59,8 @@
     </nav>
 
     <div class="sidebar-footer">
-      <span class="demo-indicator"><span></span> Modo demostración</span>
-      <p>Los datos mostrados son ficticios y no representan inventario real.</p>
+      <span class="session-indicator"><span></span> Sesión activa</span>
+      <p>El catálogo y los movimientos se guardan en MySQL.</p>
     </div>
   </aside>
 
@@ -76,10 +76,18 @@
         <i class="bi bi-list" aria-hidden="true"></i>
       </button>
       <div class="topbar-title">Panel de inventario</div>
-      <span class="topbar-badge"><i class="bi bi-eye" aria-hidden="true"></i> DEMO</span>
+      <div class="topbar-account">
+        <span class="topbar-user">{{ currentUser()?.fullName ?? 'Usuario' }}</span>
+        <button class="logout-button" type="button" [disabled]="isLoggingOut()" (click)="logout()">
+          {{ isLoggingOut() ? 'Saliendo...' : 'Cerrar sesión' }}
+        </button>
+      </div>
     </header>
 
     <main class="page-content">
+      @if (logoutError()) {
+        <div class="alert alert-danger" role="alert">{{ logoutError() }}</div>
+      }
       <router-outlet />
     </main>
   </div>
