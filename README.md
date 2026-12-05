@@ -1,59 +1,54 @@
-# Gustapan
+# GUSTAPAN
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Frontend de inventario para panadería, desarrollado con Angular standalone.
 
-## Development server
+## Requisitos
 
-To start a local development server, run:
+- Node.js compatible con Angular CLI 22.
+- npm.
 
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Desarrollo local
 
 ```bash
-ng generate component component-name
+npm install
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Abre `http://localhost:4200/`. La ruta inicial redirige a la pantalla de acceso.
+
+## FASE 1: base visual y navegación
+
+La aplicación utiliza Angular Router, formularios reactivos y Bootstrap 5 con Bootstrap Icons. La pantalla de acceso de esta fase solo valida los campos en el navegador; no se comunica con una API, no conserva las credenciales y no inicia una sesión real.
+
+## FASE 2: dashboard demostrativo
+
+El dashboard usa un layout adaptable y un servicio de datos de demostración con modelos TypeScript explícitos. Las cifras, alertas y movimientos son ficticios; no se guardan ni se consultan en un backend. El acceso a `/dashboard` tampoco representa una sesión autenticada.
+
+## FASE 3: catálogo demostrativo
+
+La ruta `/productos` muestra productos y sus categorías con búsqueda por nombre o código, filtros por categoría y stock, y paginación en el navegador. Los datos se mantienen en memoria y la interacción no usa una API.
+
+## FASE 4: mantenimiento demostrativo del catálogo
+
+Se pueden crear, editar y eliminar productos y categorías en memoria. Los cambios se pierden al recargar la aplicación; no hay persistencia ni API. No se permite eliminar una categoría que todavía tenga productos asignados.
+
+## FASE 5: movimientos y alertas demostrativas
+
+La ruta `/movimientos` permite registrar entradas y salidas, consultar el historial con búsqueda, filtros y paginación, y ver alertas de stock. Las salidas no pueden superar las existencias. Los cambios se comparten entre catálogo y dashboard en una tienda de demostración en memoria y se reinician al recargar.
+
+## FASE 6: usuarios, roles y permisos demostrativos
+
+La ruta `/administracion/usuarios` presenta usuarios ficticios con filtros, roles de ejemplo y una matriz descriptiva de permisos. No crea cuentas de autenticación, no guarda credenciales y los roles/permisos no controlan el acceso a otras pantallas.
+
+## FASE 7: mantenimiento demostrativo de acceso
+
+Permite crear, editar y eliminar usuarios, roles y permisos ficticios. Los formularios validan campos y duplicados, mantienen las relaciones entre roles y permisos, y evitan eliminar roles que todavía estén asignados. Los cambios permanecen solo en memoria; no existe autenticación ni autorización real.
+
+Para comprobar la compilación y las pruebas:
 
 ```bash
-ng generate --help
+npm run build
+npm test
 ```
 
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+El backend, los endpoints, la autenticación y las áreas de inventario todavía no están implementados.

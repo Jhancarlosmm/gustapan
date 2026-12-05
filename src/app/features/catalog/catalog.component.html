@@ -1,0 +1,327 @@
+<section class="catalog-page" aria-labelledby="catalog-title">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">CATÁLOGO DE INVENTARIO</p>
+      <h1 id="catalog-title">Productos y categorías</h1>
+      <p class="heading-copy">Administra el catálogo demostrativo y consulta sus niveles de stock.</p>
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <span class="demo-label"><i class="bi bi-info-circle" aria-hidden="true"></i> Datos de demostración</span>
+      <button class="btn btn-primary" type="button" (click)="openNewProduct()">
+        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Nuevo producto
+      </button>
+    </div>
+  </div>
+
+  @if (operationNotice()) {
+    <div class="alert alert-success mb-0" role="status">{{ operationNotice() }}</div>
+  }
+  @if (editorError()) {
+    <div class="alert alert-danger mb-0" role="alert">{{ editorError() }}</div>
+  }
+
+  @if (productFormOpen()) {
+    <section class="category-section" aria-labelledby="product-editor-title">
+      <div class="section-heading mb-3">
+        <div>
+          <h2 id="product-editor-title">
+            {{ editingProductId() ? 'Editar producto' : 'Nuevo producto' }}
+          </h2>
+          <p>Los cambios solo se conservan mientras esta demostración está abierta.</p>
+        </div>
+      </div>
+      <form [formGroup]="productForm" (ngSubmit)="saveProduct()">
+        <div class="row g-3">
+          <div class="col-12 col-md-4">
+            <label class="form-label" for="product-code">Código</label>
+            <input id="product-code" class="form-control" formControlName="code" maxlength="24" />
+            @if (productForm.controls.code.invalid && productForm.controls.code.touched) {
+              <small class="text-danger">Ingresa el código del producto.</small>
+            }
+          </div>
+          <div class="col-12 col-md-8">
+            <label class="form-label" for="product-name">Nombre</label>
+            <input id="product-name" class="form-control" formControlName="name" maxlength="80" />
+            @if (productForm.controls.name.invalid && productForm.controls.name.touched) {
+              <small class="text-danger">Ingresa el nombre del producto.</small>
+            }
+          </div>
+          <div class="col-12 col-md-4">
+            <label class="form-label" for="product-category">Categoría</label>
+            <select id="product-category" class="form-select" formControlName="categoryId">
+              @for (category of catalog().categories; track category.id) {
+                <option [value]="category.id">{{ category.name }}</option>
+              }
+            </select>
+            @if (productForm.controls.categoryId.invalid && productForm.controls.categoryId.touched) {
+              <small class="text-danger">Selecciona una categoría.</small>
+            }
+          </div>
+          <div class="col-6 col-md-2">
+            <label class="form-label" for="product-stock">Existencias</label>
+            <input id="product-stock" class="form-control" type="number" min="0" formControlName="stock" />
+          </div>
+          <div class="col-6 col-md-2">
+            <label class="form-label" for="product-minimum">Stock mínimo</label>
+            <input id="product-minimum" class="form-control" type="number" min="0" formControlName="minimumStock" />
+          </div>
+          <div class="col-12 col-md-4">
+            <label class="form-label" for="product-unit">Unidad</label>
+            <select id="product-unit" class="form-select" formControlName="unit">
+              <option value="kg">Kilogramos (kg)</option>
+              <option value="g">Gramos (g)</option>
+              <option value="L">Litros (L)</option>
+              <option value="unid.">Unidades</option>
+            </select>
+          </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <button class="btn btn-outline-secondary" type="button" (click)="cancelProductForm()">Cancelar</button>
+          <button class="btn btn-primary" type="submit">Guardar producto</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section class="category-section" aria-labelledby="categories-title">
+    <div class="section-heading">
+      <div>
+        <h2 id="categories-title">Categorías</h2>
+        <p>Organiza los productos y selecciona una categoría para filtrar.</p>
+      </div>
+      <button class="btn btn-outline-primary btn-sm" type="button" (click)="openNewCategory()">
+        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Nueva categoría
+      </button>
+    </div>
+
+    @if (categoryFormOpen()) {
+      <form class="row g-2 align-items-end my-3" [formGroup]="categoryForm" (ngSubmit)="saveCategory()">
+        <div class="col-12 col-md-7">
+          <label class="form-label" for="category-name">Nombre de categoría</label>
+          <input id="category-name" class="form-control" formControlName="name" maxlength="60" />
+          @if (categoryForm.controls.name.invalid && categoryForm.controls.name.touched) {
+            <small class="text-danger">Ingresa al menos dos caracteres.</small>
+          }
+        </div>
+        <div class="col-auto">
+          <button class="btn btn-primary" type="submit">Guardar categoría</button>
+        </div>
+        <div class="col-auto">
+          <button class="btn btn-outline-secondary" type="button" (click)="cancelCategoryForm()">Cancelar</button>
+        </div>
+      </form>
+    }
+
+    <div class="category-list">
+      @for (option of categoryOptions(); track option.id ?? 'all') {
+        <button
+          class="category-chip"
+          type="button"
+          [class.is-selected]="selectedCategoryId() === option.id"
+          [attr.aria-pressed]="selectedCategoryId() === option.id"
+          (click)="selectCategory(option.id)"
+        >
+          <span>{{ option.name }}</span>
+          <span class="category-count">{{ option.productCount }}</span>
+        </button>
+      }
+    </div>
+
+    <div class="list-group list-group-flush mt-3">
+      @for (category of catalog().categories; track category.id) {
+        <div class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-2 px-0">
+          <span>
+            <strong>{{ category.name }}</strong>
+            <small class="text-secondary ms-2">{{ categoryProductCount(category.id) }} productos</small>
+          </span>
+          <span class="d-flex align-items-center gap-2">
+            <button class="btn btn-outline-secondary btn-sm" type="button" (click)="editCategory(category)">
+              Editar
+            </button>
+            @if (pendingDeleteCategoryId() === category.id) {
+              <button
+                class="btn btn-danger btn-sm"
+                type="button"
+                (click)="confirmCategoryDelete(category.id)"
+              >
+                Confirmar eliminación
+              </button>
+              <button class="btn btn-outline-secondary btn-sm" type="button" (click)="cancelCategoryDelete()">
+                Cancelar
+              </button>
+            } @else {
+              <button
+                class="btn btn-outline-danger btn-sm"
+                type="button"
+                [disabled]="categoryProductCount(category.id) > 0"
+                [attr.title]="categoryProductCount(category.id) > 0 ? 'Primero elimina o reasigna sus productos' : null"
+                (click)="requestCategoryDelete(category.id)"
+              >
+                Eliminar
+              </button>
+            }
+          </span>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="product-section" aria-labelledby="products-title">
+    <div class="product-section-heading">
+      <div>
+        <h2 id="products-title">Productos</h2>
+        <p>El catálogo y sus existencias son ficticios.</p>
+      </div>
+      <span class="result-count" aria-live="polite">{{ filteredProducts().length }} productos</span>
+    </div>
+
+    <div class="catalog-filters">
+      <label class="search-control">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <span class="visually-hidden">Buscar por producto o código</span>
+        <input
+          #searchInput
+          type="search"
+          placeholder="Buscar producto o código..."
+          [value]="searchTerm()"
+          (input)="updateSearch(searchInput.value)"
+        />
+      </label>
+
+      <label class="stock-filter">
+        <span class="visually-hidden">Filtrar por estado de stock</span>
+        <i class="bi bi-funnel" aria-hidden="true"></i>
+        <select
+          #stockSelect
+          class="form-select"
+          [value]="selectedStockFilter()"
+          (change)="selectStockFilter(stockSelect.value === 'low' || stockSelect.value === 'out' ? stockSelect.value : 'all')"
+        >
+          <option value="all">Todos los niveles</option>
+          <option value="low">Stock bajo</option>
+          <option value="out">Sin existencias</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table product-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Código</th>
+            <th scope="col">Producto</th>
+            <th scope="col">Categoría</th>
+            <th scope="col">Existencias</th>
+            <th scope="col">Stock mínimo</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (product of pageProducts(); track product.id) {
+            <tr>
+              <td><span class="product-code">{{ product.code }}</span></td>
+              <td><span class="product-name">{{ product.name }}</span></td>
+              <td>{{ categoryName(product.categoryId) }}</td>
+              <td>{{ product.stock }} {{ product.unit }}</td>
+              <td>{{ product.minimumStock }} {{ product.unit }}</td>
+              <td>
+                @if (product.stock === 0) {
+                  <span class="stock-status is-out">Sin existencias</span>
+                } @else if (product.stock <= product.minimumStock) {
+                  <span class="stock-status is-low">Stock bajo</span>
+                } @else {
+                  <span class="stock-status is-available">Disponible</span>
+                }
+              </td>
+              <td>
+                @if (pendingDeleteProductId() === product.id) {
+                  <span class="d-inline-flex flex-wrap gap-1">
+                    <button class="btn btn-danger btn-sm" type="button" (click)="confirmProductDelete()">
+                      Confirmar
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm" type="button" (click)="cancelProductDelete()">
+                      Cancelar
+                    </button>
+                  </span>
+                } @else {
+                  <span class="d-inline-flex gap-1">
+                    <button
+                      class="btn btn-outline-secondary btn-sm"
+                      type="button"
+                      [attr.aria-label]="'Editar ' + product.name"
+                      (click)="editProduct(product)"
+                    >
+                      <i class="bi bi-pencil" aria-hidden="true"></i>
+                    </button>
+                    <button
+                      class="btn btn-outline-danger btn-sm"
+                      type="button"
+                      [attr.aria-label]="'Eliminar ' + product.name"
+                      (click)="requestProductDelete(product.id)"
+                    >
+                      <i class="bi bi-trash" aria-hidden="true"></i>
+                    </button>
+                  </span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7">
+                <div class="empty-state">
+                  <i class="bi bi-search" aria-hidden="true"></i>
+                  <strong>No encontramos productos</strong>
+                  <span>Prueba con otro término o cambia los filtros.</span>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="pagination-footer">
+      <span>Mostrando {{ firstVisibleItem() }}–{{ lastVisibleItem() }} de {{ filteredProducts().length }}</span>
+      <nav aria-label="Paginación del catálogo">
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item" [class.disabled]="currentPage() === 1">
+            <button
+              class="page-link"
+              type="button"
+              aria-label="Página anterior"
+              [disabled]="currentPage() === 1"
+              (click)="setPage(currentPage() - 1)"
+            >
+              <i class="bi bi-chevron-left" aria-hidden="true"></i>
+            </button>
+          </li>
+          @for (page of pageNumbers(); track page) {
+            <li class="page-item" [class.active]="currentPage() === page">
+              <button
+                class="page-link"
+                type="button"
+                [attr.aria-current]="currentPage() === page ? 'page' : null"
+                [attr.aria-label]="'Página ' + page"
+                (click)="setPage(page)"
+              >
+                {{ page }}
+              </button>
+            </li>
+          }
+          <li class="page-item" [class.disabled]="currentPage() === totalPages()">
+            <button
+              class="page-link"
+              type="button"
+              aria-label="Página siguiente"
+              [disabled]="currentPage() === totalPages()"
+              (click)="setPage(currentPage() + 1)"
+            >
+              <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </footer>
+  </section>
+</section>

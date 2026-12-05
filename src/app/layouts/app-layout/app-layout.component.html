@@ -1,0 +1,86 @@
+<div class="app-shell">
+  @if (isMenuOpen()) {
+    <button
+      class="sidebar-backdrop"
+      type="button"
+      aria-label="Cerrar menú de navegación"
+      (click)="closeMenu()"
+    ></button>
+  }
+
+  <aside class="sidebar" [class.is-open]="isMenuOpen()" aria-label="Navegación principal">
+    <a class="brand" routerLink="/dashboard" (click)="closeMenu()">
+      <span class="brand-icon" aria-hidden="true"><i class="bi bi-shop-window"></i></span>
+      <span class="brand-name">GUSTAPAN<small>INVENTARIO</small></span>
+    </a>
+
+    <p class="nav-caption">MENÚ PRINCIPAL</p>
+    <nav>
+      <a
+        class="nav-link"
+        routerLink="/dashboard"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        (click)="closeMenu()"
+      >
+        <i class="bi bi-grid-1x2" aria-hidden="true"></i>
+        <span>Dashboard</span>
+      </a>
+      <a
+        class="nav-link"
+        routerLink="/productos"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        (click)="closeMenu()"
+      >
+        <i class="bi bi-box-seam" aria-hidden="true"></i>
+        <span>Productos y categorías</span>
+      </a>
+      <a
+        class="nav-link"
+        routerLink="/movimientos"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        (click)="closeMenu()"
+      >
+        <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+        <span>Movimientos y alertas</span>
+      </a>
+      <a
+        class="nav-link"
+        routerLink="/administracion/usuarios"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        (click)="closeMenu()"
+      >
+        <i class="bi bi-people" aria-hidden="true"></i>
+        <span>Usuarios, roles y permisos</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <span class="demo-indicator"><span></span> Modo demostración</span>
+      <p>Los datos mostrados son ficticios y no representan inventario real.</p>
+    </div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-label="Abrir menú de navegación"
+        [attr.aria-expanded]="isMenuOpen()"
+        (click)="toggleMenu()"
+      >
+        <i class="bi bi-list" aria-hidden="true"></i>
+      </button>
+      <div class="topbar-title">Panel de inventario</div>
+      <span class="topbar-badge"><i class="bi bi-eye" aria-hidden="true"></i> DEMO</span>
+    </header>
+
+    <main class="page-content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

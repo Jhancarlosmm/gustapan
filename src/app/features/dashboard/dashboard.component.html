@@ -1,0 +1,122 @@
+@if (dashboardData$ | async; as dashboard) {
+  <section class="dashboard" aria-labelledby="dashboard-title">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">RESUMEN GENERAL</p>
+        <h1 id="dashboard-title">Inventario</h1>
+        <p class="heading-copy">Una vista rápida del estado de los productos y movimientos.</p>
+      </div>
+      <span class="demo-label"><i class="bi bi-info-circle" aria-hidden="true"></i> Datos de demostración</span>
+    </div>
+
+    <div class="row g-3 metric-grid">
+      <div class="col-12 col-sm-6 col-xl-3">
+        <app-metric-card
+          label="Productos registrados"
+          [value]="dashboard.summary.totalProducts"
+          description="Productos en catálogo"
+          icon="bi-box-seam"
+          tone="amber"
+        />
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <app-metric-card
+          label="Alertas de stock"
+          [value]="dashboard.summary.lowStockProducts"
+          description="Productos bajo mínimo"
+          icon="bi-exclamation-triangle"
+          tone="rose"
+        />
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <app-metric-card
+          label="Entradas registradas"
+          [value]="dashboard.summary.entriesRecorded"
+          description="En esta demostración"
+          icon="bi-box-arrow-in-down"
+          tone="olive"
+        />
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <app-metric-card
+          label="Salidas registradas"
+          [value]="dashboard.summary.exitsRecorded"
+          description="En esta demostración"
+          icon="bi-box-arrow-up-right"
+          tone="blue"
+        />
+      </div>
+    </div>
+
+    <div class="row g-3 dashboard-panels">
+      <div class="col-12 col-xl-7">
+        <section class="panel h-100" aria-labelledby="movements-title">
+          <div class="panel-heading">
+            <div>
+              <h2 id="movements-title">Movimientos recientes</h2>
+              <p>Actividad de inventario de ejemplo</p>
+            </div>
+            <i class="bi bi-arrow-left-right panel-heading-icon" aria-hidden="true"></i>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table movements-table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th scope="col">Producto</th>
+                  <th scope="col">Tipo</th>
+                  <th scope="col">Cantidad</th>
+                  <th scope="col">Fecha</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (movement of dashboard.recentMovements; track movement.id) {
+                  <tr>
+                    <td>
+                      <span class="product-name">{{ movement.productName }}</span>
+                      <small>{{ movement.reference }}</small>
+                    </td>
+                    <td>
+                      <span class="movement-type" [class.is-entry]="movement.type === 'entrada'">
+                        {{ movement.type }}
+                      </span>
+                    </td>
+                    <td>{{ movement.quantity }} {{ movement.unit }}</td>
+                    <td>{{ movement.occurredAt | date: 'dd MMM, HH:mm' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div class="col-12 col-xl-5">
+        <section class="panel h-100" aria-labelledby="alerts-title">
+          <div class="panel-heading">
+            <div>
+              <h2 id="alerts-title">Stock bajo</h2>
+              <p>Productos de ejemplo que requieren atención</p>
+            </div>
+            <span class="alert-count">{{ dashboard.stockAlerts.length }}</span>
+          </div>
+
+          <ul class="alert-list list-unstyled mb-0">
+            @for (alert of dashboard.stockAlerts; track alert.id) {
+              <li class="alert-item">
+                <span class="alert-icon" aria-hidden="true">
+                  <i class="bi bi-exclamation-lg"></i>
+                </span>
+                <span class="alert-product">
+                  <strong>{{ alert.productName }}</strong>
+                  <small>Mínimo: {{ alert.minimumQuantity }} {{ alert.unit }}</small>
+                </span>
+                <span class="alert-quantity">{{ alert.quantity }} {{ alert.unit }}</span>
+              </li>
+            }
+          </ul>
+        </section>
+      </div>
+    </div>
+  </section>
+}

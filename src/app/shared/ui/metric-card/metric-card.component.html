@@ -1,0 +1,8 @@
+<article class="metric-card" [attr.data-tone]="tone()">
+  <div class="metric-heading">
+    <span>{{ label() }}</span>
+    <span class="metric-icon" aria-hidden="true"><i [class]="'bi ' + icon()"></i></span>
+  </div>
+  <p class="metric-value">{{ value() }}</p>
+  <p class="metric-description">{{ description() }}</p>
+</article>

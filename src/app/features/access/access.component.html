@@ -1,0 +1,493 @@
+<section class="access-page" aria-labelledby="access-title">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">ADMINISTRACIÓN DEMOSTRATIVA</p>
+      <h1 id="access-title">Usuarios, roles y permisos</h1>
+      <p class="heading-copy">Datos ficticios para explorar la estructura de acceso del sistema.</p>
+    </div>
+    <span class="demo-label"><i class="bi bi-info-circle" aria-hidden="true"></i> Sin autenticación real</span>
+  </div>
+
+  @if (notice()) {
+    <div class="alert alert-success mb-0" role="status">{{ notice() }}</div>
+  }
+  @if (formError()) {
+    <div class="alert alert-danger mb-0" role="alert">{{ formError() }}</div>
+  }
+
+  <div class="row g-3">
+    <div class="col-12 col-sm-4">
+      <app-metric-card
+        label="Usuarios de ejemplo"
+        [value]="accessData().users.length"
+        description="Registros ficticios"
+        icon="bi-people"
+        tone="amber"
+      />
+    </div>
+    <div class="col-12 col-sm-4">
+      <app-metric-card
+        label="Usuarios activos"
+        [value]="activeUsers()"
+        description="Estado de ejemplo"
+        icon="bi-person-check"
+        tone="olive"
+      />
+    </div>
+    <div class="col-12 col-sm-4">
+      <app-metric-card
+        label="Roles configurados"
+        [value]="accessData().roles.length"
+        description="Asignaciones demostrativas"
+        icon="bi-shield-check"
+        tone="blue"
+      />
+    </div>
+  </div>
+
+  <nav class="access-tabs" aria-label="Secciones de administración">
+    <button
+      type="button"
+      [class.active]="selectedView() === 'users'"
+      [attr.aria-pressed]="selectedView() === 'users'"
+      (click)="selectView('users')"
+    >
+      <i class="bi bi-people me-1" aria-hidden="true"></i> Usuarios
+    </button>
+    <button
+      type="button"
+      [class.active]="selectedView() === 'roles'"
+      [attr.aria-pressed]="selectedView() === 'roles'"
+      (click)="selectView('roles')"
+    >
+      <i class="bi bi-shield-check me-1" aria-hidden="true"></i> Roles
+    </button>
+    <button
+      type="button"
+      [class.active]="selectedView() === 'permissions'"
+      [attr.aria-pressed]="selectedView() === 'permissions'"
+      (click)="selectView('permissions')"
+    >
+      <i class="bi bi-key me-1" aria-hidden="true"></i> Permisos
+    </button>
+  </nav>
+
+  @if (selectedView() === 'users') {
+    <section class="access-panel" aria-labelledby="users-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="users-title">Usuarios</h2>
+          <p>Identidades de ejemplo; no son cuentas de acceso.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="result-count" aria-live="polite">{{ filteredUsers().length }} registros</span>
+          <button class="btn btn-primary btn-sm" type="button" (click)="openNewUser()">
+            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Nuevo
+          </button>
+        </div>
+      </div>
+
+      @if (userFormOpen()) {
+        <form class="p-3 border-bottom" [formGroup]="userForm" (ngSubmit)="saveUser()">
+          <h3 class="editor-title">{{ editingUserId() ? 'Editar usuario de ejemplo' : 'Nuevo usuario de ejemplo' }}</h3>
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label class="form-label" for="demo-user-name">Nombre</label>
+              <input id="demo-user-name" class="form-control" formControlName="name" maxlength="80" />
+              @if (userForm.controls.name.invalid && userForm.controls.name.touched) {
+                <small class="text-danger">Ingresa al menos dos caracteres.</small>
+              }
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label" for="demo-user-email">Correo de ejemplo</label>
+              <input
+                id="demo-user-email"
+                class="form-control"
+                type="email"
+                formControlName="email"
+                maxlength="120"
+              />
+              @if (userForm.controls.email.invalid && userForm.controls.email.touched) {
+                <small class="text-danger">Ingresa un correo electrónico válido.</small>
+              }
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label" for="demo-user-role">Rol demostrativo</label>
+              <select id="demo-user-role" class="form-select" formControlName="roleId">
+                @for (role of accessData().roles; track role.id) {
+                  <option [value]="role.id">{{ role.name }}</option>
+                }
+              </select>
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label" for="demo-user-status">Estado demostrativo</label>
+              <select id="demo-user-status" class="form-select" formControlName="status">
+                <option value="activo">Activo</option>
+                <option value="inactivo">Inactivo</option>
+              </select>
+            </div>
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-3">
+            <button class="btn btn-outline-secondary" type="button" (click)="cancelForm()">Cancelar</button>
+            <button class="btn btn-primary" type="submit">Guardar usuario</button>
+          </div>
+        </form>
+      }
+
+      <div class="user-filters">
+        <label class="search-control">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <span class="visually-hidden">Buscar por nombre o correo</span>
+          <input
+            #userSearch
+            type="search"
+            placeholder="Buscar usuario o correo..."
+            [value]="searchTerm()"
+            (input)="updateSearch(userSearch.value)"
+          />
+        </label>
+        <label class="select-filter">
+          <span class="visually-hidden">Filtrar por rol</span>
+          <select
+            #roleSelect
+            class="form-select"
+            [value]="selectedRoleId()"
+            (change)="setRoleFilter(roleSelect.value)"
+          >
+            <option value="all">Todos los roles</option>
+            @for (role of accessData().roles; track role.id) {
+              <option [value]="role.id">{{ role.name }}</option>
+            }
+          </select>
+        </label>
+        <label class="select-filter">
+          <span class="visually-hidden">Filtrar por estado</span>
+          <select
+            #statusSelect
+            class="form-select"
+            [value]="selectedStatus()"
+            (change)="setStatusFilter(statusSelect.value === 'activo' || statusSelect.value === 'inactivo' ? statusSelect.value : 'all')"
+          >
+            <option value="all">Todos los estados</option>
+            <option value="activo">Activo</option>
+            <option value="inactivo">Inactivo</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table access-table align-middle mb-0">
+          <thead>
+            <tr>
+              <th scope="col">Usuario</th>
+              <th scope="col">Correo de ejemplo</th>
+              <th scope="col">Rol de ejemplo</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of pageUsers(); track user.id) {
+              <tr>
+                <td>
+                  <span class="user-avatar" aria-hidden="true">{{ user.name.slice(-2) }}</span>
+                  <strong class="user-name">{{ user.name }}</strong>
+                </td>
+                <td>{{ user.email }}</td>
+                <td>{{ roleName(user.roleId) }}</td>
+                <td>
+                  <span class="user-status" [class.is-inactive]="user.status === 'inactivo'">
+                    {{ user.status }}
+                  </span>
+                </td>
+                <td>
+                  @if (pendingDeleteUserId() === user.id) {
+                    <span class="d-inline-flex flex-wrap gap-1">
+                      <button class="btn btn-danger btn-sm" type="button" (click)="confirmUserDelete()">Confirmar</button>
+                      <button class="btn btn-outline-secondary btn-sm" type="button" (click)="cancelUserDelete()">Cancelar</button>
+                    </span>
+                  } @else {
+                    <span class="d-inline-flex gap-1">
+                      <button
+                        class="btn btn-outline-secondary btn-sm"
+                        type="button"
+                        [attr.aria-label]="'Editar ' + user.name"
+                        (click)="editUser(user)"
+                      >
+                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                      </button>
+                      <button
+                        class="btn btn-outline-danger btn-sm"
+                        type="button"
+                        [attr.aria-label]="'Eliminar ' + user.name"
+                        (click)="requestUserDelete(user.id)"
+                      >
+                        <i class="bi bi-trash" aria-hidden="true"></i>
+                      </button>
+                    </span>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5">
+                  <div class="empty-state">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <strong>No encontramos usuarios</strong>
+                    <span>Prueba con otro término o cambia los filtros.</span>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="pagination-footer">
+        <span>Mostrando {{ firstVisibleItem() }}–{{ lastVisibleItem() }} de {{ filteredUsers().length }}</span>
+        <nav aria-label="Paginación de usuarios">
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item" [class.disabled]="currentPage() === 1">
+              <button
+                class="page-link"
+                type="button"
+                aria-label="Página anterior"
+                [disabled]="currentPage() === 1"
+                (click)="setPage(currentPage() - 1)"
+              >
+                <i class="bi bi-chevron-left" aria-hidden="true"></i>
+              </button>
+            </li>
+            @for (page of pageNumbers(); track page) {
+              <li class="page-item" [class.active]="currentPage() === page">
+                <button
+                  class="page-link"
+                  type="button"
+                  [attr.aria-current]="currentPage() === page ? 'page' : null"
+                  [attr.aria-label]="'Página ' + page"
+                  (click)="setPage(page)"
+                >
+                  {{ page }}
+                </button>
+              </li>
+            }
+            <li class="page-item" [class.disabled]="currentPage() === totalPages()">
+              <button
+                class="page-link"
+                type="button"
+                aria-label="Página siguiente"
+                [disabled]="currentPage() === totalPages()"
+                (click)="setPage(currentPage() + 1)"
+              >
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+              </button>
+            </li>
+          </ul>
+        </nav>
+      </footer>
+    </section>
+  } @else if (selectedView() === 'roles') {
+    <section class="access-panel" aria-labelledby="roles-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="roles-title">Roles de ejemplo</h2>
+          <p>La relación mostrada es informativa y no aplica restricciones.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" type="button" (click)="openNewRole()">
+          <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Nuevo rol
+        </button>
+      </div>
+      @if (roleFormOpen()) {
+        <form class="p-3 border-bottom" [formGroup]="roleForm" (ngSubmit)="saveRole()">
+          <h3 class="editor-title">{{ editingRoleId() ? 'Editar rol' : 'Nuevo rol' }}</h3>
+          <div class="row g-3">
+            <div class="col-12 col-md-5">
+              <label class="form-label" for="demo-role-name">Nombre</label>
+              <input id="demo-role-name" class="form-control" formControlName="name" maxlength="60" />
+              @if (roleForm.controls.name.invalid && roleForm.controls.name.touched) {
+                <small class="text-danger">Ingresa al menos dos caracteres.</small>
+              }
+            </div>
+            <div class="col-12 col-md-7">
+              <label class="form-label" for="demo-role-description">Descripción</label>
+              <input
+                id="demo-role-description"
+                class="form-control"
+                formControlName="description"
+                maxlength="160"
+              />
+            </div>
+          </div>
+          <fieldset class="mt-3">
+            <legend class="form-label">Permisos de ejemplo asociados</legend>
+            <div class="d-flex flex-wrap gap-3">
+              @for (permission of accessData().permissions; track permission.id) {
+                <label class="form-check">
+                  <input
+                    #rolePermission
+                    class="form-check-input"
+                    type="checkbox"
+                    [checked]="selectedRolePermissionIds().includes(permission.id)"
+                    (change)="toggleRolePermission(permission.id, rolePermission.checked)"
+                  />
+                  <span class="form-check-label">{{ permission.name }}</span>
+                </label>
+              }
+            </div>
+          </fieldset>
+          <div class="d-flex justify-content-end gap-2 mt-3">
+            <button class="btn btn-outline-secondary" type="button" (click)="cancelForm()">Cancelar</button>
+            <button class="btn btn-primary" type="submit">Guardar rol</button>
+          </div>
+        </form>
+      }
+      <div class="row g-3 p-3">
+        @for (role of accessData().roles; track role.id) {
+          <div class="col-12 col-lg-6">
+            <article class="role-card">
+              <div class="role-heading">
+                <span class="role-icon" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
+                <div>
+                  <h3>{{ role.name }}</h3>
+                  <p>{{ role.description }}</p>
+                </div>
+              </div>
+              <p class="permission-count">{{ role.permissionIds.length }} permisos de ejemplo</p>
+              @if (pendingDeleteRoleId() === role.id) {
+                <div class="d-flex gap-2 mt-3">
+                  <button class="btn btn-danger btn-sm" type="button" (click)="confirmRoleDelete()">Confirmar eliminación</button>
+                  <button class="btn btn-outline-secondary btn-sm" type="button" (click)="cancelRoleDelete()">Cancelar</button>
+                </div>
+              } @else {
+                <div class="d-flex gap-2 mt-3">
+                  <button class="btn btn-outline-secondary btn-sm" type="button" (click)="editRole(role)">Editar</button>
+                  <button
+                    class="btn btn-outline-danger btn-sm"
+                    type="button"
+                    [disabled]="userCountForRole(role.id) > 0"
+                    [attr.title]="userCountForRole(role.id) > 0 ? 'Primero reasigna los usuarios' : null"
+                    (click)="requestRoleDelete(role.id)"
+                  >
+                    Eliminar
+                  </button>
+                </div>
+              }
+            </article>
+          </div>
+        }
+      </div>
+    </section>
+  } @else {
+    <section class="access-panel" aria-labelledby="permissions-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="permissions-title">Permisos de ejemplo</h2>
+          <p>Esta matriz no concede ni revoca acceso en la aplicación.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" type="button" (click)="openNewPermission()">
+          <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Nuevo permiso
+        </button>
+      </div>
+      @if (permissionFormOpen()) {
+        <form class="p-3 border-bottom" [formGroup]="permissionForm" (ngSubmit)="savePermission()">
+          <h3 class="editor-title">{{ editingPermissionId() ? 'Editar permiso' : 'Nuevo permiso' }}</h3>
+          <div class="row g-3">
+            <div class="col-12 col-md-4">
+              <label class="form-label" for="demo-permission-code">Código</label>
+              <input
+                id="demo-permission-code"
+                class="form-control"
+                formControlName="code"
+                maxlength="80"
+                placeholder="products.read"
+              />
+              @if (permissionForm.controls.code.invalid && permissionForm.controls.code.touched) {
+                <small class="text-danger">Usa un código como products.read.</small>
+              }
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label" for="demo-permission-name">Nombre</label>
+              <input id="demo-permission-name" class="form-control" formControlName="name" maxlength="80" />
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label" for="demo-permission-description">Descripción</label>
+              <input
+                id="demo-permission-description"
+                class="form-control"
+                formControlName="description"
+                maxlength="160"
+              />
+            </div>
+          </div>
+          <fieldset class="mt-3">
+            <legend class="form-label">Roles de ejemplo asociados</legend>
+            <div class="d-flex flex-wrap gap-3">
+              @for (role of accessData().roles; track role.id) {
+                <label class="form-check">
+                  <input
+                    #permissionRole
+                    class="form-check-input"
+                    type="checkbox"
+                    [checked]="selectedPermissionRoleIds().includes(role.id)"
+                    (change)="togglePermissionRole(role.id, permissionRole.checked)"
+                  />
+                  <span class="form-check-label">{{ role.name }}</span>
+                </label>
+              }
+            </div>
+          </fieldset>
+          <div class="d-flex justify-content-end gap-2 mt-3">
+            <button class="btn btn-outline-secondary" type="button" (click)="cancelForm()">Cancelar</button>
+            <button class="btn btn-primary" type="submit">Guardar permiso</button>
+          </div>
+        </form>
+      }
+      <div class="table-responsive">
+        <table class="table access-table align-middle mb-0">
+          <thead>
+            <tr>
+              <th scope="col">Código</th>
+              <th scope="col">Permiso</th>
+              <th scope="col">Descripción</th>
+              <th scope="col">Roles asociados</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (permission of accessData().permissions; track permission.id) {
+              <tr>
+                <td><code>{{ permission.code }}</code></td>
+                <td><strong>{{ permission.name }}</strong></td>
+                <td>{{ permission.description }}</td>
+                <td>
+                  <div class="role-tags">
+                    @for (roleName of roleNamesForPermission(permission.roleIds); track roleName) {
+                      <span>{{ roleName }}</span>
+                    }
+                  </div>
+                </td>
+                <td>
+                  @if (pendingDeletePermissionId() === permission.id) {
+                    <span class="d-inline-flex flex-wrap gap-1">
+                      <button class="btn btn-danger btn-sm" type="button" (click)="confirmPermissionDelete()">Confirmar</button>
+                      <button class="btn btn-outline-secondary btn-sm" type="button" (click)="cancelPermissionDelete()">Cancelar</button>
+                    </span>
+                  } @else {
+                    <span class="d-inline-flex gap-1">
+                      <button class="btn btn-outline-secondary btn-sm" type="button" [attr.aria-label]="'Editar ' + permission.name" (click)="editPermission(permission)">
+                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                      </button>
+                      <button class="btn btn-outline-danger btn-sm" type="button" [attr.aria-label]="'Eliminar ' + permission.name" (click)="requestPermissionDelete(permission.id)">
+                        <i class="bi bi-trash" aria-hidden="true"></i>
+                      </button>
+                    </span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</section>

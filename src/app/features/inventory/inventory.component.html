@@ -1,0 +1,232 @@
+<section class="inventory-page" aria-labelledby="inventory-title">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">CONTROL DE EXISTENCIAS</p>
+      <h1 id="inventory-title">Movimientos de inventario</h1>
+      <p class="heading-copy">Registra entradas y salidas; cada movimiento actualiza el stock demostrativo.</p>
+    </div>
+    <span class="demo-label"><i class="bi bi-info-circle" aria-hidden="true"></i> Datos de demostración</span>
+  </div>
+
+  @if (notice()) {
+    <div class="alert alert-success mb-0" role="status">{{ notice() }}</div>
+  }
+
+  <div class="d-flex flex-wrap gap-2">
+    <button class="btn btn-success" type="button" (click)="openMovementForm('entrada')">
+      <i class="bi bi-box-arrow-in-down me-1" aria-hidden="true"></i> Registrar entrada
+    </button>
+    <button class="btn btn-outline-danger" type="button" (click)="openMovementForm('salida')">
+      <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i> Registrar salida
+    </button>
+  </div>
+
+  @if (isMovementFormOpen()) {
+    <section class="inventory-panel" aria-labelledby="movement-form-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="movement-form-title">
+            {{ movementDirection() === 'entrada' ? 'Registrar entrada' : 'Registrar salida' }}
+          </h2>
+          <p>La operación solo modifica los datos en memoria de esta demostración.</p>
+        </div>
+      </div>
+      <form class="p-3" [formGroup]="movementForm" (ngSubmit)="submitMovement()">
+        <div class="row g-3">
+          <div class="col-12 col-lg-5">
+            <label class="form-label" for="movement-product">Producto</label>
+            <select id="movement-product" class="form-select" formControlName="productId">
+              @for (product of inventory().products; track product.id) {
+                <option [value]="product.id">
+                  {{ product.code }} · {{ product.name }} ({{ product.stock }} {{ product.unit }} disponibles)
+                </option>
+              }
+            </select>
+            @if (movementForm.controls.productId.invalid && movementForm.controls.productId.touched) {
+              <small class="text-danger">Selecciona un producto.</small>
+            }
+          </div>
+          <div class="col-12 col-sm-4 col-lg-2">
+            <label class="form-label" for="movement-quantity">Cantidad</label>
+            <input
+              id="movement-quantity"
+              class="form-control"
+              type="number"
+              min="0.01"
+              step="any"
+              formControlName="quantity"
+            />
+            @if (movementForm.controls.quantity.invalid && movementForm.controls.quantity.touched) {
+              <small class="text-danger">Usa una cantidad mayor que cero.</small>
+            }
+          </div>
+          <div class="col-12 col-sm-8 col-lg-5">
+            <label class="form-label" for="movement-reference">Referencia (opcional)</label>
+            <input
+              id="movement-reference"
+              class="form-control"
+              formControlName="reference"
+              maxlength="120"
+              placeholder="Ej. Compra o producción"
+            />
+          </div>
+        </div>
+        @if (formError()) {
+          <div class="alert alert-danger mt-3 mb-0" role="alert">{{ formError() }}</div>
+        }
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <button class="btn btn-outline-secondary" type="button" (click)="closeMovementForm()">Cancelar</button>
+          <button class="btn btn-primary" type="submit">Guardar movimiento</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section class="inventory-panel" aria-labelledby="stock-alerts-title">
+    <div class="panel-heading">
+      <div>
+        <h2 id="stock-alerts-title">Alertas de stock</h2>
+        <p>Productos con existencias iguales o inferiores al mínimo.</p>
+      </div>
+      <span class="alert-count">{{ stockAlerts().length }}</span>
+    </div>
+    @if (stockAlerts().length > 0) {
+      <div class="stock-alert-list">
+        @for (product of stockAlerts(); track product.id) {
+          <div class="stock-alert-item">
+            <span class="alert-icon" aria-hidden="true"><i class="bi bi-exclamation-lg"></i></span>
+            <span class="alert-product">
+              <strong>{{ product.name }}</strong>
+              <small>Mínimo: {{ product.minimumStock }} {{ product.unit }}</small>
+            </span>
+            <span class="alert-quantity">{{ product.stock }} {{ product.unit }}</span>
+          </div>
+        }
+      </div>
+    } @else {
+      <p class="empty-alerts">No hay productos bajo el nivel mínimo en los datos actuales.</p>
+    }
+  </section>
+
+  <section class="inventory-panel" aria-labelledby="movement-history-title">
+    <div class="panel-heading">
+      <div>
+        <h2 id="movement-history-title">Historial de movimientos</h2>
+        <p>Los registros son demostrativos y se reinician al recargar la aplicación.</p>
+      </div>
+      <span class="result-count" aria-live="polite">{{ filteredMovements().length }} registros</span>
+    </div>
+
+    <div class="movement-filters">
+      <label class="search-control">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <span class="visually-hidden">Buscar movimientos</span>
+        <input
+          #movementSearch
+          type="search"
+          placeholder="Buscar producto, código o referencia..."
+          [value]="searchTerm()"
+          (input)="updateSearch(movementSearch.value)"
+        />
+      </label>
+      <label class="direction-filter">
+        <span class="visually-hidden">Filtrar por tipo de movimiento</span>
+        <select
+          #directionSelect
+          class="form-select"
+          [value]="directionFilter()"
+          (change)="setDirectionFilter(directionSelect.value === 'entrada' || directionSelect.value === 'salida' ? directionSelect.value : 'all')"
+        >
+          <option value="all">Todos los movimientos</option>
+          <option value="entrada">Entradas</option>
+          <option value="salida">Salidas</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table movement-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Tipo</th>
+            <th scope="col">Producto</th>
+            <th scope="col">Referencia</th>
+            <th scope="col">Cantidad</th>
+            <th scope="col">Fecha</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (movement of pageMovements(); track movement.id) {
+            <tr>
+              <td>
+                <span class="movement-type" [class.is-entry]="movement.direction === 'entrada'">
+                  {{ movement.direction }}
+                </span>
+              </td>
+              <td>
+                <span class="movement-product">{{ movement.productName }}</span>
+                <small class="movement-code">{{ movement.productCode }}</small>
+              </td>
+              <td>{{ movement.reference || 'Sin referencia' }}</td>
+              <td>{{ movement.direction === 'entrada' ? '+' : '−' }}{{ movement.quantity }} {{ movement.unit }}</td>
+              <td>{{ movement.occurredAt | date: 'dd MMM yyyy, HH:mm' }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5">
+                <div class="empty-history">
+                  <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+                  <strong>No encontramos movimientos</strong>
+                  <span>Registra un movimiento o cambia los filtros.</span>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="pagination-footer">
+      <span>Mostrando {{ firstVisibleItem() }}–{{ lastVisibleItem() }} de {{ filteredMovements().length }}</span>
+      <nav aria-label="Paginación del historial">
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item" [class.disabled]="currentPage() === 1">
+            <button
+              class="page-link"
+              type="button"
+              aria-label="Página anterior"
+              [disabled]="currentPage() === 1"
+              (click)="setPage(currentPage() - 1)"
+            >
+              <i class="bi bi-chevron-left" aria-hidden="true"></i>
+            </button>
+          </li>
+          @for (page of pageNumbers(); track page) {
+            <li class="page-item" [class.active]="currentPage() === page">
+              <button
+                class="page-link"
+                type="button"
+                [attr.aria-current]="currentPage() === page ? 'page' : null"
+                [attr.aria-label]="'Página ' + page"
+                (click)="setPage(page)"
+              >
+                {{ page }}
+              </button>
+            </li>
+          }
+          <li class="page-item" [class.disabled]="currentPage() === totalPages()">
+            <button
+              class="page-link"
+              type="button"
+              aria-label="Página siguiente"
+              [disabled]="currentPage() === totalPages()"
+              (click)="setPage(currentPage() + 1)"
+            >
+              <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </footer>
+  </section>
+</section>
