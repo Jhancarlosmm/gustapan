@@ -6,7 +6,6 @@
         <h1 id="dashboard-title">Inventario</h1>
         <p class="heading-copy">Una vista rápida del estado de los productos y movimientos.</p>
       </div>
-      <span class="demo-label"><i class="bi bi-info-circle" aria-hidden="true"></i> Datos de demostración</span>
     </div>
 
     <div class="row g-3 metric-grid">
@@ -32,7 +31,7 @@
         <app-metric-card
           label="Entradas registradas"
           [value]="dashboard.summary.entriesRecorded"
-          description="En esta demostración"
+          description="Movimientos registrados"
           icon="bi-box-arrow-in-down"
           tone="olive"
         />
@@ -41,7 +40,7 @@
         <app-metric-card
           label="Salidas registradas"
           [value]="dashboard.summary.exitsRecorded"
-          description="En esta demostración"
+          description="Movimientos registrados"
           icon="bi-box-arrow-up-right"
           tone="blue"
         />
@@ -54,7 +53,7 @@
           <div class="panel-heading">
             <div>
               <h2 id="movements-title">Movimientos recientes</h2>
-              <p>Actividad de inventario de ejemplo</p>
+              <p>Actividad reciente desde la base de datos</p>
             </div>
             <i class="bi bi-arrow-left-right panel-heading-icon" aria-hidden="true"></i>
           </div>
@@ -96,7 +95,7 @@
           <div class="panel-heading">
             <div>
               <h2 id="alerts-title">Stock bajo</h2>
-              <p>Productos de ejemplo que requieren atención</p>
+              <p>Productos que requieren atención</p>
             </div>
             <span class="alert-count">{{ dashboard.stockAlerts.length }}</span>
           </div>
@@ -119,4 +118,6 @@
       </div>
     </div>
   </section>
+} @else {
+  <div class="alert alert-danger" role="alert">{{ loadError() }}</div>
 }

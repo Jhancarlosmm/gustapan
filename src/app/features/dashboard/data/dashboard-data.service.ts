@@ -1,16 +1,18 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { combineLatest, map, Observable } from 'rxjs';
-import { InventoryDemoStoreService } from '../../../core/demo-data/inventory-demo-store.service';
+import { API_BASE_URL } from '../../../core/http/api-base-url';
+import { Product, StockMovement } from '../../../core/models/inventory.models';
 import { DashboardData } from '../models/dashboard.models';
 
 @Injectable({ providedIn: 'root' })
-export class DashboardDemoDataService {
-  private readonly inventoryStore = inject(InventoryDemoStoreService);
+export class DashboardDataService {
+  private readonly http = inject(HttpClient);
 
   getDashboardData(): Observable<DashboardData> {
     return combineLatest([
-      this.inventoryStore.getProducts(),
-      this.inventoryStore.getMovements(),
+      this.http.get<readonly Product[]>(`${API_BASE_URL}/catalog/products`),
+      this.http.get<readonly StockMovement[]>(`${API_BASE_URL}/inventory/movements`),
     ]).pipe(
       map(([products, movements]) => ({
         summary: {

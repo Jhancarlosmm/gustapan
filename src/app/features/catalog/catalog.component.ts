@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { CatalogDemoDataService } from './data/catalog-demo-data.service';
+import { Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
+import { apiErrorMessage } from '../../core/http/api-error-message';
+import { CatalogDataService } from './data/catalog-data.service';
 import {
   CategoryDraft,
   CategoryFilterOption,
@@ -27,12 +29,30 @@ const PAGE_SIZE = 8;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CatalogComponent {
-  private readonly catalogDataService = inject(CatalogDemoDataService);
+  private readonly catalogDataService = inject(CatalogDataService);
   private readonly formBuilder = inject(FormBuilder);
+  private readonly refreshCatalogRequest = new Subject<void>();
 
-  readonly catalog = toSignal(this.catalogDataService.getCatalog(), {
-    initialValue: EMPTY_CATALOG,
-  });
+  readonly isLoading = signal(true);
+  readonly loadError = signal('');
+  readonly catalog = toSignal(
+    this.refreshCatalogRequest.pipe(
+      startWith(void 0),
+      switchMap(() => {
+        this.isLoading.set(true);
+        this.loadError.set('');
+        return this.catalogDataService.getCatalog().pipe(
+          tap(() => this.isLoading.set(false)),
+          catchError((error: unknown) => {
+            this.isLoading.set(false);
+            this.loadError.set(apiErrorMessage(error, 'No se pudo cargar el catálogo.'));
+            return of(EMPTY_CATALOG);
+          }),
+        );
+      }),
+    ),
+    { initialValue: EMPTY_CATALOG },
+  );
   readonly searchTerm = signal('');
   readonly selectedCategoryId = signal<string | null>(null);
   readonly selectedStockFilter = signal<StockFilter>('all');
@@ -165,14 +185,16 @@ export class CatalogComponent {
       minimumStock: values.minimumStock,
       unit: values.unit,
     };
-    if (!this.catalogDataService.saveProduct(draft)) {
-      this.editorError.set('No se pudo guardar el producto; vuelve a cargar el catálogo e inténtalo otra vez.');
-      return;
-    }
-
-    this.productFormOpen.set(false);
-    this.currentPage.set(1);
-    this.operationNotice.set(editingId ? 'Producto actualizado en esta demostración.' : 'Producto agregado a esta demostración.');
+    this.catalogDataService.saveProduct(draft).subscribe({
+      next: () => {
+        this.productFormOpen.set(false);
+        this.currentPage.set(1);
+        this.operationNotice.set(editingId ? 'Producto actualizado.' : 'Producto agregado.');
+        this.refreshCatalogRequest.next();
+      },
+      error: (error: unknown) =>
+        this.editorError.set(apiErrorMessage(error, 'No se pudo guardar el producto.')),
+    });
   }
 
   openNewCategory(): void {
@@ -210,13 +232,15 @@ export class CatalogComponent {
     }
 
     const draft: CategoryDraft = { id: editingId ?? undefined, name };
-    if (!this.catalogDataService.saveCategory(draft)) {
-      this.editorError.set('No se pudo guardar la categoría; vuelve a cargar el catálogo e inténtalo otra vez.');
-      return;
-    }
-
-    this.categoryFormOpen.set(false);
-    this.operationNotice.set(editingId ? 'Categoría actualizada en esta demostración.' : 'Categoría agregada a esta demostración.');
+    this.catalogDataService.saveCategory(draft).subscribe({
+      next: () => {
+        this.categoryFormOpen.set(false);
+        this.operationNotice.set(editingId ? 'Categoría actualizada.' : 'Categoría agregada.');
+        this.refreshCatalogRequest.next();
+      },
+      error: (error: unknown) =>
+        this.editorError.set(apiErrorMessage(error, 'No se pudo guardar la categoría.')),
+    });
   }
 
   cancelProductForm(): void {
@@ -243,14 +267,16 @@ export class CatalogComponent {
       return;
     }
 
-    if (!this.catalogDataService.deleteProduct(productId)) {
-      this.editorError.set('No se pudo eliminar el producto; vuelve a cargar el catálogo e inténtalo otra vez.');
-      return;
-    }
-
-    this.pendingDeleteProductId.set(null);
-    this.currentPage.set(1);
-    this.operationNotice.set('Producto eliminado de esta demostración.');
+    this.catalogDataService.deleteProduct(productId).subscribe({
+      next: () => {
+        this.pendingDeleteProductId.set(null);
+        this.currentPage.set(1);
+        this.operationNotice.set('Producto eliminado.');
+        this.refreshCatalogRequest.next();
+      },
+      error: (error: unknown) =>
+        this.editorError.set(apiErrorMessage(error, 'No se pudo eliminar el producto.')),
+    });
   }
 
   requestCategoryDelete(categoryId: string): void {
@@ -262,17 +288,19 @@ export class CatalogComponent {
   }
 
   confirmCategoryDelete(categoryId: string): void {
-    if (!this.catalogDataService.deleteCategory(categoryId)) {
-      this.editorError.set('No se puede eliminar una categoría con productos asignados.');
-      return;
-    }
-
-    if (this.selectedCategoryId() === categoryId) {
-      this.selectCategory(null);
-    }
-    this.pendingDeleteCategoryId.set(null);
-    this.operationNotice.set('Categoría eliminada de esta demostración.');
-    this.editorError.set('');
+    this.catalogDataService.deleteCategory(categoryId).subscribe({
+      next: () => {
+        if (this.selectedCategoryId() === categoryId) {
+          this.selectCategory(null);
+        }
+        this.pendingDeleteCategoryId.set(null);
+        this.operationNotice.set('Categoría eliminada.');
+        this.editorError.set('');
+        this.refreshCatalogRequest.next();
+      },
+      error: (error: unknown) =>
+        this.editorError.set(apiErrorMessage(error, 'No se pudo eliminar la categoría.')),
+    });
   }
 
   updateSearch(searchTerm: string): void {
