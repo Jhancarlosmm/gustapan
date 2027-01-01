@@ -1,6 +1,13 @@
 html,
 body {
+  width: 100%;
   min-height: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
@@ -8,9 +15,246 @@ body {
   color: #29251f;
   background: #f7f5f0;
   font-family: Inter, "Segoe UI", sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+app-root {
+  display: block;
+  min-height: 100vh;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 3px solid rgb(181 138 74 / 65%);
+  outline-offset: 2px;
 }
 
 button,
 input {
   font: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .catalog-page .category-section { padding: 1rem; }
+  .catalog-page .product-section-heading,
+  .catalog-page .catalog-filters,
+  .catalog-page .pagination-footer,
+  .inventory-page .panel-heading,
+  .inventory-page .movement-filters,
+  .inventory-page .pagination-footer,
+  .access-page .panel-heading,
+  .access-page .user-filters,
+  .access-page .pagination-footer { padding-inline: 1rem; }
+  .catalog-page .product-section-heading { align-items: flex-start; }
+  .catalog-page .category-list { max-height: 9rem; overflow-y: auto; overscroll-behavior: contain; }
+  .catalog-page .pagination { flex-wrap: wrap; }
+  .inventory-page .inventory-panel > form { padding: 1rem !important; }
+  .inventory-page > .d-flex > .btn { flex: 1 1 10rem; }
+  .inventory-page .stock-alert-list { grid-template-columns: minmax(0, 1fr); padding-inline: 1rem; }
+  .access-page .access-tabs { position: sticky; top: 64px; z-index: 5; overflow-x: auto; scrollbar-width: thin; }
+  .access-page .access-tabs button { flex: 1 0 auto; white-space: nowrap; }
+  .access-page .panel-heading > div:last-child { flex-wrap: wrap; }
+  .access-page .access-panel form .d-flex.justify-content-end { flex-direction: column-reverse; }
+  .access-page .access-panel form .d-flex.justify-content-end .btn { width: 100%; }
+}
+
+@media (max-width: 400px) {
+  .catalog-page .page-heading .btn,
+  .inventory-page > .d-flex > .btn { width: 100%; flex-basis: 100%; }
+  .catalog-page .pagination .page-link { min-width: 27px; padding-inline: 0.45rem; }
+  .access-page .access-tabs button { font-size: 0.72rem; }
+  .access-page .user-avatar { margin-right: 0.35rem; }
+}
+
+@media (max-width: 640px) {
+  .table-responsive {
+    overflow: visible;
+  }
+
+  .table-responsive > .table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0 0.7rem;
+  }
+
+  .table-responsive > .table thead {
+    display: none;
+  }
+
+  .table-responsive > .table tbody {
+    display: grid;
+    gap: 0.7rem;
+    padding: 0 0.75rem;
+  }
+
+  .table-responsive > .table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem 0.8rem;
+    padding: 0.8rem;
+    border: 1px solid #eee9df;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgb(52 43 29 / 4%);
+  }
+
+  .table-responsive > .table tbody td {
+    display: flex;
+    min-width: 0;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.4rem;
+    padding: 0.3rem 0;
+    border: 0;
+    color: #625c52;
+    font-size: 0.75rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .table-responsive > .table tbody td::before {
+    flex: 0 0 auto;
+    color: #938b7f;
+    content: "";
+    font-size: 0.65rem;
+    font-weight: 700;
+  }
+
+  .product-table tbody td:nth-child(1)::before { content: "Código"; }
+  .product-table tbody td:nth-child(2)::before { content: "Producto"; }
+  .product-table tbody td:nth-child(3)::before { content: "Categoría"; }
+  .product-table tbody td:nth-child(4)::before { content: "Stock"; }
+  .product-table tbody td:nth-child(5)::before { content: "Mínimo"; }
+  .product-table tbody td:nth-child(6)::before { content: "Estado"; }
+  .product-table tbody td:nth-child(7)::before { content: "Acciones"; }
+
+  .movement-table tbody td:nth-child(1)::before { content: "Tipo"; }
+  .movement-table tbody td:nth-child(2)::before { content: "Producto"; }
+  .movement-table tbody td:nth-child(3)::before { content: "Referencia"; }
+  .movement-table tbody td:nth-child(4)::before { content: "Cantidad"; }
+  .movement-table tbody td:nth-child(5)::before { content: "Fecha"; }
+
+  .access-table tbody td:nth-child(1)::before { content: "Usuario"; }
+  .access-table tbody td:nth-child(2)::before { content: "Correo"; }
+  .access-table tbody td:nth-child(3)::before { content: "Rol"; }
+  .access-table tbody td:nth-child(4)::before { content: "Estado"; }
+  .access-table tbody td:nth-child(5)::before { content: "Acciones"; }
+  .permissions-table tbody td:nth-child(1)::before { content: "Código"; }
+  .permissions-table tbody td:nth-child(2)::before { content: "Permiso"; }
+  .permissions-table tbody td:nth-child(3)::before { content: "Descripción"; }
+  .permissions-table tbody td:nth-child(4)::before { content: "Roles"; }
+  .permissions-table tbody td:nth-child(5)::before { content: "Acciones"; }
+
+  .movements-table tbody td:nth-child(1)::before { content: "Producto"; }
+  .movements-table tbody td:nth-child(2)::before { content: "Tipo"; }
+  .movements-table tbody td:nth-child(3)::before { content: "Cantidad"; }
+  .movements-table tbody td:nth-child(4)::before { content: "Fecha"; }
+
+  .table-responsive > .table tbody tr:has(td[colspan]) {
+    display: block;
+  }
+
+  .table-responsive > .table tbody tr:has(td[colspan]) td {
+    display: block;
+  }
+
+  .table-responsive > .table tbody tr:has(td[colspan]) td::before {
+    content: none;
+  }
+
+  .product-table tbody td:nth-child(2),
+  .access-table:not(.permissions-table) tbody td:first-child,
+  .movements-table tbody td:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .table-responsive > .table tbody td:last-child {
+    align-items: center;
+  }
+
+  .table-responsive > .table tbody td:last-child > span {
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 420px) {
+  .page-content {
+    padding: 0.85rem;
+  }
+
+  .catalog-page,
+  .inventory-page,
+  .access-page,
+  .dashboard {
+    gap: 0.9rem;
+  }
+
+  .catalog-page .page-heading h1,
+  .inventory-page .page-heading h1,
+  .access-page .page-heading h1,
+  .dashboard .page-heading h1 {
+    font-size: clamp(1.8rem, 9vw, 2.2rem);
+    overflow-wrap: anywhere;
+  }
+
+  .catalog-page .category-section,
+  .catalog-page .product-section,
+  .inventory-page .inventory-panel,
+  .access-page .access-panel {
+    border-radius: 10px;
+  }
+
+  .catalog-page .category-list {
+    gap: 0.4rem;
+  }
+
+  .catalog-page .category-chip {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .dashboard .panel-heading,
+  .catalog-page .product-section-heading,
+  .inventory-page .panel-heading,
+  .access-page .panel-heading {
+    gap: 0.6rem;
+    padding: 0.85rem;
+  }
+
+  .catalog-page .pagination-footer nav,
+  .inventory-page .pagination-footer nav,
+  .access-page .pagination-footer nav,
+  .pagination-footer .pagination {
+    max-width: 100%;
+  }
+
+  .access-page .access-tabs {
+    top: 60px;
+  }
 }

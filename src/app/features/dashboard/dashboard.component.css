@@ -229,3 +229,17 @@
     order: -1;
   }
 }
+
+@media (max-width: 767.98px) {
+  .dashboard {
+    gap: 1rem;
+  }
+
+  .panel-heading {
+    padding: 1rem;
+  }
+
+  .alert-list {
+    padding-inline: 1rem;
+  }
+}

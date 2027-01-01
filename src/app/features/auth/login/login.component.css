@@ -241,6 +241,33 @@
 
   .login-content {
     align-items: flex-start;
-    padding: 2rem 1.5rem;
+    padding: max(2rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+  }
+
+  .mobile-brand {
+    margin-bottom: 2rem;
+  }
+
+  .login-form-wrap h2 {
+    font-size: clamp(2rem, 9vw, 2.45rem);
+  }
+
+  .form-description {
+    margin-bottom: 1.75rem;
+  }
+}
+
+@media (max-height: 700px) and (min-width: 576px) {
+  .login-page {
+    align-items: start;
+  }
+
+  .login-card {
+    min-height: 0;
+  }
+
+  .login-brand,
+  .login-content {
+    padding-block: 2rem;
   }
 }

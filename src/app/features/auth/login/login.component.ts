@@ -44,7 +44,7 @@ export class LoginComponent {
         },
         error: (error: unknown) =>
           this.authError.set(
-            apiErrorMessage(error, 'No se pudo iniciar sesión. Comprueba la conexión con la API.'),
+            apiErrorMessage(error, 'No se pudo iniciar sesión. Comprueba la conexión.'),
           ),
       });
   }
